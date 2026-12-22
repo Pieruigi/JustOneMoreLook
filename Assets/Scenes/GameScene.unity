@@ -181,6 +181,11 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 6154a4ec11559574aac9737eb9fcf8aa, type: 3}
+--- !u!1 &81730082 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 1571138503351437896, guid: b02c0a77617ccab4f9d7313ba57f353f, type: 3}
+  m_PrefabInstance: {fileID: 7992109370963560071}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &86468811
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -247,6 +252,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 141633506}
+  - component: {fileID: 141633507}
   m_Layer: 0
   m_Name: RightSide
   m_TagString: Untagged
@@ -271,6 +277,23 @@ Transform:
   - {fileID: 7992109370963560072}
   m_Father: {fileID: 1792396603}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &141633507
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 141633505}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 49253df443fb75942be00129353c9c13, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::JOML.PropsRandomizer
+  props:
+  - {fileID: 1418127040}
+  - {fileID: 81730082}
+  min: 1
+  max: 1
 --- !u!1 &153685102
 GameObject:
   m_ObjectHideFlags: 0
@@ -2134,6 +2157,11 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: ae1f5780b6059324d9b84f0ead923581, type: 3}
+--- !u!1 &1418127040 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 4545457308333974456, guid: 2946aedc75575d64c87d7e190e59b8aa, type: 3}
+  m_PrefabInstance: {fileID: 1661867116715613451}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &1480770799
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -3774,7 +3802,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4545457308333974456, guid: 2946aedc75575d64c87d7e190e59b8aa, type: 3}
       propertyPath: m_IsActive
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 6552636179495004528, guid: 2946aedc75575d64c87d7e190e59b8aa, type: 3}
       propertyPath: m_LocalPosition.x
