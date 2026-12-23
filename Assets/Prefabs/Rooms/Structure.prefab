@@ -337,13 +337,13 @@ Light:
   serializedVersion: 12
   m_Type: 6
   m_Color: {r: 1, g: 1, b: 1, a: 1}
-  m_Intensity: 130.7565
-  m_Range: 6.54
+  m_Intensity: 31.5
+  m_Range: 5.7826133
   m_SpotAngle: 14.8899765
   m_InnerSpotAngle: 6.6746902
   m_CookieSize2D: {x: 0.5, y: 0.5}
   m_Shadows:
-    m_Type: 0
+    m_Type: 1
     m_Resolution: -1
     m_CustomResolution: -1
     m_Strength: 1
@@ -351,17 +351,17 @@ Light:
     m_NormalBias: 0.4
     m_NearPlane: 0.2
     m_CullingMatrixOverride:
-      e00: 2.5
+      e00: 2
       e01: 0
       e02: 0
       e03: 0
       e10: 0
-      e11: 2.5
+      e11: 2
       e12: 0
       e13: 0
       e20: 0
       e21: 0
-      e22: 0.3058104
+      e22: 0.3458644
       e23: -1
       e30: 0
       e31: 0
@@ -378,11 +378,11 @@ Light:
   m_RenderingLayerMask: 1
   m_Lightmapping: 4
   m_LightShadowCasterMode: 2
-  m_AreaSize: {x: 0.8, y: 0.8}
+  m_AreaSize: {x: 1, y: 1}
   m_BounceIntensity: 1
   m_ColorTemperature: 9241
   m_UseColorTemperature: 1
-  m_BoundingSphereOverride: {x: 0, y: 0, z: 3.27, w: 3.318569}
+  m_BoundingSphereOverride: {x: 0, y: 0, z: 2.8913066, w: 2.9765172}
   m_UseBoundingSphereOverride: 1
   m_UseViewFrustumForShadowCasterCull: 1
   m_ForceVisible: 0
@@ -420,8 +420,8 @@ MonoBehaviour:
   m_ObsoleteCustomShadowResolution: 512
   m_ObsoleteContactShadows: 0
   m_SpotIESCutoffPercent: 100
-  m_LightDimmer: 0
-  m_VolumetricDimmer: 1.59
+  m_LightDimmer: 0.08
+  m_VolumetricDimmer: 12.97
   m_FadeDistance: 10000
   m_VolumetricFadeDistance: 10000
   m_AffectDiffuse: 1
@@ -969,6 +969,10 @@ PrefabInstance:
     - target: {fileID: 4791398463542892277, guid: 7bb0aa53b25b11043bbf23289d4a8e1c, type: 3}
       propertyPath: m_Name
       value: wall_with_1_small_window
+      objectReference: {fileID: 0}
+    - target: {fileID: 5319094007851255009, guid: 7bb0aa53b25b11043bbf23289d4a8e1c, type: 3}
+      propertyPath: m_CastShadows
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
