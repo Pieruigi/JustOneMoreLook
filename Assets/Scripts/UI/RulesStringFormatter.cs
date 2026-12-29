@@ -29,8 +29,20 @@ namespace JOML.UI
 
         }
 
+        private void OnEnable()
+        {
+            UpdateText();
+            
+        }
+
+        private void OnDisable()
+        {
+            
+        }
+
         void UpdateText()
         {
+            if (!RunManager.Instance) return;
             textField.SetText(original, RunManager.Instance.CurrentDay);
         }
     }
