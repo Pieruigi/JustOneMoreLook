@@ -1219,7 +1219,8 @@ MonoBehaviour:
     - {fileID: 3712852107851455823}
     - {fileID: 6221234106577585662}
     - {fileID: 8514905037488963337}
-  ___sentenceIndex: 3
+  allowAnomaly: 1
+  ___sentenceIndex: -1
 --- !u!1 &6908902491773541637
 GameObject:
   m_ObjectHideFlags: 0

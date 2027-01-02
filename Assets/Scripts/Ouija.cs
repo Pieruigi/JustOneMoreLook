@@ -3,11 +3,12 @@ using NUnit.Framework;
 using System.Collections;
 using System.Collections.Generic;
 using System.Diagnostics.SymbolStore;
+using System.Linq;
 using UnityEngine;
 
 namespace JOML
 {
-    public class Ouija : MonoBehaviour
+    public class Ouija : MonoBehaviour, IAnomalyRandomizer
     {
         [System.Serializable]
         class Sentence
@@ -22,6 +23,8 @@ namespace JOML
 
         [SerializeField]
         List<Sentence> sentences;
+
+        [SerializeField] private bool allowAnomaly = true;
 
         int sentenceIndex = -1;
 
@@ -40,6 +43,64 @@ namespace JOML
         int ___sentenceIndex = -1;
 #endif
 
+        public bool AllowAnomaly => allowAnomaly;
+
+        private bool CanChangeSentence => AllowAnomaly && isActiveAndEnabled && planchette != null && IsPlayable(currentSentence);
+
+        public bool CanGenerateAnomaly()
+        {
+            return CanChangeSentence && GetPlayableSentenceIndices(currentSentence).Any();
+        }
+
+        public bool TryGenerateAnomaly()
+        {
+            if (!CanChangeSentence)
+                return false;
+
+            var alternatives = GetPlayableSentenceIndices(currentSentence).ToArray();
+            if (alternatives.Length == 0)
+                return false;
+
+            int alternative = alternatives[Random.Range(0, alternatives.Length)];
+            StopPlayback();
+            PlaySentence(alternative);
+            return true;
+        }
+
+        private IEnumerable<int> GetPlayableSentenceIndices(Sentence excluded = null)
+        {
+            if (sentences == null)
+                yield break;
+
+            for (int i = 0; i < sentences.Count; i++)
+            {
+                var sentence = sentences[i];
+                if (IsPlayable(sentence) && (excluded == null || !HasSameSymbols(sentence, excluded)))
+                    yield return i;
+            }
+        }
+
+        private static bool IsPlayable(Sentence sentence)
+        {
+            return sentence?.symbols != null && sentence.symbols.Length > 0 && sentence.symbols.All(symbol => symbol != null);
+        }
+
+        private static bool HasSameSymbols(Sentence first, Sentence second)
+        {
+            if (first.symbols.Length != second.symbols.Length)
+                return false;
+
+            for (int i = 0; i < first.symbols.Length; i++)
+            {
+                var firstSymbol = first.symbols[i];
+                var secondSymbol = second.symbols[i];
+                if (firstSymbol != secondSymbol && !firstSymbol.position.Equals(secondSymbol.position))
+                    return false;
+            }
+
+            return true;
+        }
+
         // Start is called once before the first execution of Update after the MonoBehaviour is created
         void Start()
         {
@@ -56,16 +117,28 @@ namespace JOML
 
         private void OnEnable()
         {
+            if (planchette == null)
+                return;
+
             initialPosition = planchette.transform.position;
 
-            // Choose index
-            sentenceIndex = Random.Range(0, sentences.Count);
+            var available = GetPlayableSentenceIndices().ToArray();
+            if (available.Length == 0)
+                return;
+
+            int selected = available[Random.Range(0, available.Length)];
 
 #if UNITY_EDITOR
-            if(___sentenceIndex >= 0)
-                sentenceIndex = ___sentenceIndex;
+            if (available.Contains(___sentenceIndex))
+                selected = ___sentenceIndex;
 #endif
 
+            PlaySentence(selected);
+        }
+
+        private void PlaySentence(int index)
+        {
+            sentenceIndex = index;
             currentSentence = sentences[sentenceIndex];
             nextSymbolIndex = 0;
 
@@ -73,6 +146,11 @@ namespace JOML
         }
 
         private void OnDisable()
+        {
+            StopPlayback();
+        }
+
+        private void StopPlayback()
         {
             StopAllCoroutines();
             DOTween.Kill(tweenId, complete: false);
