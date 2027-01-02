@@ -23,6 +23,8 @@ namespace JOML.UI
         {
             RunManager.OnObservationCompleted += Refresh;
             RunManager.OnInspectionCompleted += Hide;
+            RunManager.OnRunStarted += Hide;
+            RunManager.OnRunFailed += Hide;
             Refresh();
         }
 
@@ -30,13 +32,15 @@ namespace JOML.UI
         {
             RunManager.OnObservationCompleted -= Refresh;
             RunManager.OnInspectionCompleted -= Hide;
+            RunManager.OnRunStarted -= Hide;
+            RunManager.OnRunFailed -= Hide;
             Hide();
         }
 
         private void Refresh()
         {
             var run = RunManager.Instance;
-            if (!ShowAnomalyDebugUI || run == null || run.DayPhase != DayPhase.Inspection)
+            if (!ShowAnomalyDebugUI || run == null || run.RunEnded || run.DayPhase != DayPhase.Inspection)
             {
                 Hide();
                 return;

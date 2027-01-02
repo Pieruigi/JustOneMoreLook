@@ -25,6 +25,9 @@ namespace JOML
         List<Sentence> sentences;
 
         [SerializeField] private bool allowAnomaly = true;
+        [SerializeField] private Transform revealCameraPivot;
+
+        private Sentence originalSentence;
 
         int sentenceIndex = -1;
 
@@ -44,8 +47,10 @@ namespace JOML
 #endif
 
         public bool AllowAnomaly => allowAnomaly;
+        public Transform RevealCameraPivot => revealCameraPivot;
 
-        private bool CanChangeSentence => AllowAnomaly && isActiveAndEnabled && planchette != null && IsPlayable(currentSentence);
+        private bool CanChangeSentence => AllowAnomaly && isActiveAndEnabled && planchette != null
+            && originalSentence == null && IsPlayable(currentSentence);
 
         public bool CanGenerateAnomaly()
         {
@@ -62,9 +67,29 @@ namespace JOML
                 return false;
 
             int alternative = alternatives[Random.Range(0, alternatives.Length)];
+            originalSentence = currentSentence;
             StopPlayback();
             PlaySentence(alternative);
             return true;
+        }
+
+        public bool TryRestoreOriginalState()
+        {
+            if (!isActiveAndEnabled || planchette == null || !IsPlayable(originalSentence) || sentences == null)
+                return false;
+
+            int index = sentences.IndexOf(originalSentence);
+            if (index < 0)
+                return false;
+
+            StopPlayback();
+            PlaySentence(index);
+            return true;
+        }
+
+        public void ClearOriginalState()
+        {
+            originalSentence = null;
         }
 
         private IEnumerable<int> GetPlayableSentenceIndices(Sentence excluded = null)

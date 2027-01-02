@@ -13,17 +13,24 @@ namespace JOML
         List<GameObject> closedList;
 
         [SerializeField] private bool allowAnomaly = true;
+        [SerializeField] private Transform revealCameraPivot;
+
+        private int originalOpenDrawer = -1;
 
         public bool AllowAnomaly => allowAnomaly;
+        public Transform RevealCameraPivot => revealCameraPivot;
 
         public bool CanGenerateAnomaly()
         {
-            return GetOpenDrawerForAnomaly() >= 0;
+            return AllowAnomaly && originalOpenDrawer < 0 && GetOpenDrawer() >= 0;
         }
 
         public bool TryGenerateAnomaly()
         {
-            int current = GetOpenDrawerForAnomaly();
+            if (!AllowAnomaly || originalOpenDrawer >= 0)
+                return false;
+
+            int current = GetOpenDrawer();
             if (current < 0)
                 return false;
 
@@ -31,16 +38,39 @@ namespace JOML
             if (next >= current)
                 next++;
 
+            originalOpenDrawer = current;
+            ChangeOpenDrawer(current, next);
+            return true;
+        }
+
+        public bool TryRestoreOriginalState()
+        {
+            int current = GetOpenDrawer();
+            if (current < 0 || originalOpenDrawer < 0 || originalOpenDrawer >= openList.Count)
+                return false;
+
+            if (current != originalOpenDrawer)
+                ChangeOpenDrawer(current, originalOpenDrawer);
+
+            return true;
+        }
+
+        public void ClearOriginalState()
+        {
+            originalOpenDrawer = -1;
+        }
+
+        private void ChangeOpenDrawer(int current, int next)
+        {
             openList[current].SetActive(false);
             closedList[current].SetActive(true);
             closedList[next].SetActive(false);
             openList[next].SetActive(true);
-            return true;
         }
 
-        private int GetOpenDrawerForAnomaly()
+        private int GetOpenDrawer()
         {
-            if (!AllowAnomaly || !isActiveAndEnabled || openList == null || closedList == null
+            if (!isActiveAndEnabled || openList == null || closedList == null
                 || openList.Count < 2 || openList.Count != closedList.Count)
             {
                 return -1;

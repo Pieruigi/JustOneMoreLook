@@ -9,9 +9,17 @@ namespace JOML
 
         public Component LastGeneratedRandomizer { get; private set; }
 
+        public void ClearLastAnomaly()
+        {
+            if (LastGeneratedRandomizer != null && LastGeneratedRandomizer is IAnomalyRandomizer randomizer)
+                randomizer.ClearOriginalState();
+
+            LastGeneratedRandomizer = null;
+        }
+
         public bool TryGenerateAnomaly(GameObject room)
         {
-            LastGeneratedRandomizer = null;
+            ClearLastAnomaly();
 
             float roll = Random.value * 100f;
             if (anomalyChance < 100f && roll >= anomalyChance)

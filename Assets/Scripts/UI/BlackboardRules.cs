@@ -25,12 +25,14 @@ namespace JOML
         {
             RunManager.OnObservationCompleted += HandleOnObservationCompleted;
             RunManager.OnInspectionCompleted += HandleOnInspectionCompleted;
+            RunManager.OnRunStarted += HandleOnInspectionCompleted;
         }
 
         private void OnDisable()
         {
             RunManager.OnObservationCompleted -= HandleOnObservationCompleted;
             RunManager.OnInspectionCompleted -= HandleOnInspectionCompleted;
+            RunManager.OnRunStarted -= HandleOnInspectionCompleted;
         }
 
         private void HandleOnInspectionCompleted()

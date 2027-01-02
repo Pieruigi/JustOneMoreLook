@@ -14,12 +14,14 @@ namespace JOML
 
         public static UnityAction OnRunSucceeded;
         public static UnityAction OnRunFailed;
+        public static UnityAction OnRunStarted;
 
         [SerializeField] private RoomRandomizer roomGroup;
         [SerializeField] private AnomalyManager anomalyManager;
         [SerializeField] private PlayerController player;
         [SerializeField] private TransitionEffect observationEffect;
         [SerializeField] private TransitionEffect inspectionEffect;
+        [SerializeField] private FailureSequence failureSequence;
 
         public int CurrentDay { get; set; } = 1;
 
@@ -34,6 +36,8 @@ namespace JOML
         bool anomalyExists;
         private bool runEnded;
         private TransitionEffect activeTransition;
+
+        public bool RunEnded => runEnded;
 
         void Start()
         {
@@ -61,6 +65,14 @@ namespace JOML
         public void StartNewRun()
         {
             CancelTransition();
+            if (failureSequence != null)
+                failureSequence.ResetSequence();
+            if (anomalyManager != null)
+            {
+                if (anomalyManager.LastGeneratedRandomizer != null && anomalyManager.LastGeneratedRandomizer is IAnomalyRandomizer randomizer)
+                    randomizer.TryRestoreOriginalState();
+                anomalyManager.ClearLastAnomaly();
+            }
             CurrentDay = 1;
             anomalyExists = false;
             runEnded = false;
@@ -68,6 +80,7 @@ namespace JOML
             dayPhase = DayPhase.Observation;
             if (player != null)
                 player.SetControlsLocked(false);
+            OnRunStarted?.Invoke();
         }
 
         public void ReportObservationCompleted()
@@ -104,6 +117,15 @@ namespace JOML
             {
                 runEnded = true;
                 Debug.Log("TEST - You are dead");
+                if (failureSequence != null)
+                {
+                    var source = anomalyManager != null ? anomalyManager.LastGeneratedRandomizer as IAnomalyRandomizer : null;
+                    failureSequence.PresentFailure(roomGroup != null ? roomGroup.CurrentRoom : null, anomalyExists, source);
+                }
+                else
+                {
+                    Debug.LogWarning("Cannot present failure: no FailureSequence is assigned.", this);
+                }
                 OnRunFailed?.Invoke();
             }
             else if (CurrentDay < tagetDay)
@@ -113,6 +135,8 @@ namespace JOML
                 dayPhase = DayPhase.Observation;
 
                 OnInspectionCompleted?.Invoke();
+                if (anomalyManager != null)
+                    anomalyManager.ClearLastAnomaly();
             }
             else
             {
@@ -135,6 +159,8 @@ namespace JOML
                     player.SetControlsLocked(runEnded);
                 if (!reachedMidpoint)
                     onInterrupted?.Invoke();
+                else if (runEnded && isActiveAndEnabled && failureSequence != null)
+                    failureSequence.ContinueAfterInitialTransition();
             }))
                 return false;
 
@@ -147,6 +173,8 @@ namespace JOML
         private void OnDisable()
         {
             CancelTransition();
+            if (failureSequence != null)
+                failureSequence.ResetSequence();
         }
 
         private void CancelTransition()

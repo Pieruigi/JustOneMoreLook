@@ -15,8 +15,12 @@ namespace JOML
         int min = 1, max = 1;
 
         [SerializeField] private bool allowAnomaly = true;
+        [SerializeField] private Transform revealCameraPivot;
+
+        private (GameObject hidden, GameObject shown)? originalSwap;
 
         public bool AllowAnomaly => allowAnomaly;
+        public Transform RevealCameraPivot => revealCameraPivot;
 
         public bool CanGenerateAnomaly()
         {
@@ -30,6 +34,7 @@ namespace JOML
 
             var hide = activeCount > 0 ? PickProp(true, activeCount) : null;
             var show = inactiveCount > 0 ? PickProp(false, inactiveCount) : null;
+            originalSwap = (hide, show);
 
             if (hide != null)
                 hide.SetActive(false);
@@ -39,10 +44,32 @@ namespace JOML
             return true;
         }
 
+        public bool TryRestoreOriginalState()
+        {
+            if (!originalSwap.HasValue || !isActiveAndEnabled)
+                return false;
+
+            var (hidden, shown) = originalSwap.Value;
+            if ((!ReferenceEquals(hidden, null) && hidden == null) || (!ReferenceEquals(shown, null) && shown == null))
+                return false;
+
+            if (shown != null)
+                shown.SetActive(false);
+            if (hidden != null)
+                hidden.SetActive(true);
+
+            return true;
+        }
+
+        public void ClearOriginalState()
+        {
+            originalSwap = null;
+        }
+
         private bool TryGetAnomalyCounts(out int activeCount, out int inactiveCount)
         {
             activeCount = inactiveCount = 0;
-            if (!AllowAnomaly || !isActiveAndEnabled || props == null || min < 0 || max < min
+            if (!AllowAnomaly || !isActiveAndEnabled || originalSwap.HasValue || props == null || min < 0 || max < min
                 || max > props.Count || !AnomalyVariants.AreIndependent(props, transform))
             {
                 return false;
