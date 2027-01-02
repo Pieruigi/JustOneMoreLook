@@ -90,47 +90,42 @@ namespace JOML
 
         public void ReportInspectionCompleted(bool anomalyFound)
         {
-            if (changingPhase) return;
+            TryCompleteInspection(anomalyFound, 1f);
+        }
+
+        public bool TryCompleteInspection(bool anomalyFound, float delay, UnityAction onCompleted = null)
+        {
+            if (changingPhase || dayPhase != DayPhase.Inspection)
+                return false;
 
             changingPhase = true;
+            StartCoroutine(CompleteInspection(anomalyFound, delay, onCompleted));
+            return true;
+        }
 
-            StartCoroutine(DoChangePhase());
-            
-            IEnumerator DoChangePhase()
+        private IEnumerator CompleteInspection(bool anomalyFound, float delay, UnityAction onCompleted)
+        {
+            yield return new WaitForSeconds(delay);
+
+            if (anomalyFound != anomalyExists)
             {
-                // Add some camera effect here
-                // DoCameraEffect(); // Let's say it lasts 2 seconds
-
-                yield return new WaitForSeconds(1f);
-
-                
-                if(anomalyFound != anomalyExists)
-                {
-                    Debug.Log("TEST - You are dead");
-                    // You die
-                    OnRunFailed?.Invoke();
-                }
-                else
-                {
-                    if (CurrentDay < tagetDay)
-                    {
-                        CurrentDay++;
-                        dayPhase = DayPhase.Observation;
-                        changingPhase = false;
-
-                        OnInspectionCompleted?.Invoke();
-                    }
-                    else
-                    {
-                        Debug.Log("TEST - Run succeeded");
-                        OnRunSucceeded?.Invoke();
-
-                    }
-                }
-
-            
-
+                Debug.Log("TEST - You are dead");
+                OnRunFailed?.Invoke();
             }
+            else if (CurrentDay < tagetDay)
+            {
+                CurrentDay++;
+                dayPhase = DayPhase.Observation;
+                changingPhase = false;
+                OnInspectionCompleted?.Invoke();
+            }
+            else
+            {
+                Debug.Log("TEST - Run succeeded");
+                OnRunSucceeded?.Invoke();
+            }
+
+            onCompleted?.Invoke();
         }
     }
 }
