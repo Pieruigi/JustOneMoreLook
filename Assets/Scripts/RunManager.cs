@@ -15,8 +15,8 @@ namespace JOML
         public static UnityAction OnRunSucceeded;
         public static UnityAction OnRunFailed;
 
-        [SerializeField]
-        GameObject roomGroup;
+        [SerializeField] private RoomRandomizer roomGroup;
+        [SerializeField] private AnomalyManager anomalyManager;
 
         public int CurrentDay { get; set; } = 1;
 
@@ -28,7 +28,7 @@ namespace JOML
 
         int tagetDay = 10;
 
-        bool anomalyExists = false;
+        bool anomalyExists;
 
         // Start is called once before the first execution of Update after the MonoBehaviour is created
         void Start()
@@ -59,6 +59,7 @@ namespace JOML
         {
             CurrentDay = 1;
 
+            anomalyExists = false;
             dayPhase = DayPhase.Observation;
         }
 
@@ -81,7 +82,7 @@ namespace JOML
         {
             yield return new WaitForSeconds(delay);
 
-            // RandomizeAnomaly();
+            anomalyExists = anomalyManager != null && anomalyManager.TryGenerateAnomaly(roomGroup != null ? roomGroup.CurrentRoom : null);
             dayPhase = DayPhase.Inspection;
             changingPhase = false;
 
@@ -115,6 +116,7 @@ namespace JOML
             else if (CurrentDay < tagetDay)
             {
                 CurrentDay++;
+                anomalyExists = false;
                 dayPhase = DayPhase.Observation;
                 changingPhase = false;
                 OnInspectionCompleted?.Invoke();

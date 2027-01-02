@@ -7,6 +7,8 @@ namespace JOML
         [SerializeField]
         GameObject[] rooms;
 
+        public GameObject CurrentRoom { get; private set; }
+
         
         private void Awake()
         {
@@ -49,7 +51,8 @@ namespace JOML
         void Randomize()
         {
             HideAll();
-            rooms[Random.Range(0, rooms.Length)].SetActive(true);
+            CurrentRoom = rooms[Random.Range(0, rooms.Length)];
+            CurrentRoom.SetActive(true);
         }
     }
 }

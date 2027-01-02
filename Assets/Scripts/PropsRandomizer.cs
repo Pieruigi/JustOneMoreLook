@@ -6,13 +6,65 @@ using UnityEngine;
 
 namespace JOML
 {
-    public class PropsRandomizer : MonoBehaviour
+    public class PropsRandomizer : MonoBehaviour, IAnomalyRandomizer
     {
         [SerializeField]
         List<GameObject> props;
 
         [SerializeField]
         int min = 1, max = 1;
+
+        [SerializeField] private bool allowAnomaly = true;
+
+        public bool AllowAnomaly => allowAnomaly;
+
+        public bool CanGenerateAnomaly()
+        {
+            return TryGetAnomalyCounts(out _, out _);
+        }
+
+        public bool TryGenerateAnomaly()
+        {
+            if (!TryGetAnomalyCounts(out int activeCount, out int inactiveCount))
+                return false;
+
+            var hide = activeCount > 0 ? PickProp(true, activeCount) : null;
+            var show = inactiveCount > 0 ? PickProp(false, inactiveCount) : null;
+
+            if (hide != null)
+                hide.SetActive(false);
+            if (show != null)
+                show.SetActive(true);
+
+            return true;
+        }
+
+        private bool TryGetAnomalyCounts(out int activeCount, out int inactiveCount)
+        {
+            activeCount = inactiveCount = 0;
+            if (!AllowAnomaly || !isActiveAndEnabled || props == null || min < 0 || max < min
+                || max > props.Count || !AnomalyVariants.AreIndependent(props, transform))
+            {
+                return false;
+            }
+
+            foreach (var prop in props)
+            {
+                if (prop.activeSelf)
+                    activeCount++;
+                else
+                    inactiveCount++;
+            }
+
+            return activeCount >= min && activeCount <= max
+                && (activeCount > min || activeCount < max || activeCount > 0 && inactiveCount > 0);
+        }
+
+        private GameObject PickProp(bool active, int count)
+        {
+            int index = Random.Range(0, count);
+            return props.Where(prop => prop.activeSelf == active).ElementAt(index);
+        }
 
         private void Awake()
         {
