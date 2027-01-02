@@ -20,6 +20,17 @@ public class PlayerController : MonoBehaviour
     private Vector3 horizontalVelocity;
     private float verticalVelocity;
     private float pitch;
+    private bool movementLocked;
+
+    public void SetMovementLocked(bool locked)
+    {
+        movementLocked = locked;
+        if (locked)
+        {
+            horizontalVelocity = Vector3.zero;
+            verticalVelocity = 0f;
+        }
+    }
 
     private void Awake()
     {
@@ -52,7 +63,8 @@ public class PlayerController : MonoBehaviour
     private void Update()
     {
         Look();
-        Move();
+        if (!movementLocked)
+            Move();
     }
 
     private void Look()

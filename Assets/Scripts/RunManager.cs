@@ -64,32 +64,28 @@ namespace JOML
 
         public void ReportObservationCompleted()
         {
-            if (changingPhase) return;
+            TryCompleteObservation(1f);
+        }
+
+        public bool TryCompleteObservation(float delay)
+        {
+            if (changingPhase || dayPhase != DayPhase.Observation)
+                return false;
 
             changingPhase = true;
+            StartCoroutine(CompleteObservation(delay));
+            return true;
+        }
 
-            StartCoroutine(DoChangePhase());
+        private IEnumerator CompleteObservation(float delay)
+        {
+            yield return new WaitForSeconds(delay);
 
-            IEnumerator DoChangePhase()
-            {
-                // Add some camera effect here
-                // DoCameraEffect(); // Let's say it lasts 2 seconds
+            // RandomizeAnomaly();
+            dayPhase = DayPhase.Inspection;
+            changingPhase = false;
 
-                yield return new WaitForSeconds(1f);
-
-
-                if (dayPhase == DayPhase.Observation)
-                {
-                    // Does something change in the room?
-                    // RandomizeAnomaly();
-
-                    dayPhase = DayPhase.Inspection;
-
-                    changingPhase = false;
-
-                    OnObservationCompleted?.Invoke();
-                }
-            }
+            OnObservationCompleted?.Invoke();
         }
 
         public void ReportInspectionCompleted(bool anomalyFound)
