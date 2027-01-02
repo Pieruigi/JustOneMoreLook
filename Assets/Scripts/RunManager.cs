@@ -1,4 +1,4 @@
-using System.Collections;
+using System;
 using UnityEngine;
 using UnityEngine.Events;
 
@@ -9,7 +9,7 @@ namespace JOML
     public class RunManager : Singleton<RunManager>
     {
         public static UnityAction OnObservationCompleted;
-        
+
         public static UnityAction OnInspectionCompleted;
 
         public static UnityAction OnRunSucceeded;
@@ -17,6 +17,9 @@ namespace JOML
 
         [SerializeField] private RoomRandomizer roomGroup;
         [SerializeField] private AnomalyManager anomalyManager;
+        [SerializeField] private PlayerController player;
+        [SerializeField] private TransitionEffect observationEffect;
+        [SerializeField] private TransitionEffect inspectionEffect;
 
         public int CurrentDay { get; set; } = 1;
 
@@ -29,14 +32,14 @@ namespace JOML
         int tagetDay = 10;
 
         bool anomalyExists;
+        private bool runEnded;
+        private TransitionEffect activeTransition;
 
-        // Start is called once before the first execution of Update after the MonoBehaviour is created
         void Start()
         {
             StartNewRun();
         }
 
-        // Update is called once per frame
         void Update()
         {
 #if UNITY_EDITOR
@@ -57,59 +60,49 @@ namespace JOML
 
         public void StartNewRun()
         {
+            CancelTransition();
             CurrentDay = 1;
-
             anomalyExists = false;
+            runEnded = false;
+            changingPhase = false;
             dayPhase = DayPhase.Observation;
+            if (player != null)
+                player.SetControlsLocked(false);
         }
 
         public void ReportObservationCompleted()
         {
-            TryCompleteObservation(1f);
+            TryCompleteObservation(observationEffect);
         }
 
-        public bool TryCompleteObservation(float delay)
+        public bool TryCompleteObservation(TransitionEffect effect, Action onInterrupted = null)
         {
-            if (changingPhase || dayPhase != DayPhase.Observation)
-                return false;
-
-            changingPhase = true;
-            StartCoroutine(CompleteObservation(delay));
-            return true;
+            return TryTransition(DayPhase.Observation, effect, CompleteObservation, onInterrupted);
         }
 
-        private IEnumerator CompleteObservation(float delay)
+        private void CompleteObservation()
         {
-            yield return new WaitForSeconds(delay);
-
             anomalyExists = anomalyManager != null && anomalyManager.TryGenerateAnomaly(roomGroup != null ? roomGroup.CurrentRoom : null);
             dayPhase = DayPhase.Inspection;
-            changingPhase = false;
 
             OnObservationCompleted?.Invoke();
         }
 
         public void ReportInspectionCompleted(bool anomalyFound)
         {
-            TryCompleteInspection(anomalyFound, 1f);
+            TryCompleteInspection(anomalyFound, inspectionEffect);
         }
 
-        public bool TryCompleteInspection(bool anomalyFound, float delay, UnityAction onCompleted = null)
+        public bool TryCompleteInspection(bool anomalyFound, TransitionEffect effect, Action onInterrupted = null)
         {
-            if (changingPhase || dayPhase != DayPhase.Inspection)
-                return false;
-
-            changingPhase = true;
-            StartCoroutine(CompleteInspection(anomalyFound, delay, onCompleted));
-            return true;
+            return TryTransition(DayPhase.Inspection, effect, () => CompleteInspection(anomalyFound), onInterrupted);
         }
 
-        private IEnumerator CompleteInspection(bool anomalyFound, float delay, UnityAction onCompleted)
+        private void CompleteInspection(bool anomalyFound)
         {
-            yield return new WaitForSeconds(delay);
-
             if (anomalyFound != anomalyExists)
             {
+                runEnded = true;
                 Debug.Log("TEST - You are dead");
                 OnRunFailed?.Invoke();
             }
@@ -118,16 +111,48 @@ namespace JOML
                 CurrentDay++;
                 anomalyExists = false;
                 dayPhase = DayPhase.Observation;
-                changingPhase = false;
+
                 OnInspectionCompleted?.Invoke();
             }
             else
             {
+                runEnded = true;
                 Debug.Log("TEST - Run succeeded");
                 OnRunSucceeded?.Invoke();
             }
+        }
 
-            onCompleted?.Invoke();
+        private bool TryTransition(DayPhase from, TransitionEffect effect, Action midpoint, Action onInterrupted)
+        {
+            if (!isActiveAndEnabled || changingPhase || runEnded || dayPhase != from || effect == null || player == null)
+                return false;
+
+            if (!effect.TryPlay(midpoint, reachedMidpoint =>
+            {
+                activeTransition = null;
+                changingPhase = runEnded;
+                if (player != null)
+                    player.SetControlsLocked(runEnded);
+                if (!reachedMidpoint)
+                    onInterrupted?.Invoke();
+            }))
+                return false;
+
+            activeTransition = effect;
+            changingPhase = true;
+            player.SetControlsLocked(true);
+            return true;
+        }
+
+        private void OnDisable()
+        {
+            CancelTransition();
+        }
+
+        private void CancelTransition()
+        {
+            if (activeTransition != null)
+                activeTransition.Cancel();
         }
     }
 }

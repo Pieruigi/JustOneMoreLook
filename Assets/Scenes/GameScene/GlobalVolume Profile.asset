@@ -216,6 +216,22 @@ MonoBehaviour:
   directionalLightsOnly:
     m_OverrideState: 1
     m_Value: 0
+--- !u!114 &-4378413637499008229
+MonoBehaviour:
+  m_ObjectHideFlags: 3
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 52e8b7c79aa0f6242aeab5f480c7f740, type: 3}
+  m_Name: Phase Transition
+  m_EditorClassIdentifier: Assembly-CSharp::JOML.PhaseTransitionPostProcess
+  active: 1
+  enabledEffect:
+    m_OverrideState: 1
+    m_Value: 1
 --- !u!114 &-3431131761296003218
 MonoBehaviour:
   m_ObjectHideFlags: 3
@@ -283,6 +299,7 @@ MonoBehaviour:
   - {fileID: -3431131761296003218}
   - {fileID: 6010012545104037871}
   - {fileID: -8735883612267364220}
+  - {fileID: -4378413637499008229}
 --- !u!114 &6010012545104037871
 MonoBehaviour:
   m_ObjectHideFlags: 3

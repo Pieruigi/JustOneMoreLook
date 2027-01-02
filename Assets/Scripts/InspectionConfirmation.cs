@@ -6,9 +6,7 @@ namespace JOML
     {
         [SerializeField] private GameObject checkmark;
         [SerializeField] private bool anomalyDetected;
-        [SerializeField, Min(0f)] private float confirmationDelay = 1f;
-
-        private PlayerController lockedPlayer;
+        [SerializeField] private TransitionEffect transitionEffect;
 
         public string Hint => "[E] Confirm";
 
@@ -23,31 +21,22 @@ namespace JOML
 
         public bool TryInteract(PlayerController player)
         {
-            if (!CanInteract || !RunManager.Instance.TryCompleteInspection(anomalyDetected, confirmationDelay, ReleaseMovement))
+            if (!CanInteract || !RunManager.Instance.TryCompleteInspection(anomalyDetected, transitionEffect, ResetCheckmark))
                 return false;
 
             checkmark.SetActive(true);
-            lockedPlayer = player;
-            player.SetMovementLocked(true);
             return true;
         }
 
         private void OnEnable()
         {
-            checkmark.SetActive(false);
+            ResetCheckmark();
         }
 
-        private void OnDisable()
+        private void ResetCheckmark()
         {
-            ReleaseMovement();
-        }
-
-        private void ReleaseMovement()
-        {
-            if (lockedPlayer != null)
-                lockedPlayer.SetMovementLocked(false);
-
-            lockedPlayer = null;
+            if (checkmark != null)
+                checkmark.SetActive(false);
         }
     }
 }

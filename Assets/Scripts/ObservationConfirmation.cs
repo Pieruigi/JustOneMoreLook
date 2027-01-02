@@ -5,9 +5,7 @@ namespace JOML
     public class ObservationConfirmation : MonoBehaviour, IPlayerInteractable
     {
         [SerializeField] private GameObject checkmark;
-        [SerializeField, Min(0f)] private float confirmationDelay = 1f;
-
-        private PlayerController lockedPlayer;
+        [SerializeField] private TransitionEffect transitionEffect;
 
         public string Hint => "[E] Confirm";
 
@@ -22,27 +20,22 @@ namespace JOML
 
         public bool TryInteract(PlayerController player)
         {
-            if (!CanInteract || !RunManager.Instance.TryCompleteObservation(confirmationDelay))
+            if (!CanInteract || !RunManager.Instance.TryCompleteObservation(transitionEffect, ResetCheckmark))
                 return false;
 
             checkmark.SetActive(true);
-            lockedPlayer = player;
-            player.SetMovementLocked(true);
             return true;
         }
 
         private void OnEnable()
         {
-            checkmark.SetActive(false);
+            ResetCheckmark();
         }
 
-        private void OnDisable()
+        private void ResetCheckmark()
         {
-            // BlackboardRules hides this canvas when the phase changes.
-            if (lockedPlayer != null)
-                lockedPlayer.SetMovementLocked(false);
-
-            lockedPlayer = null;
+            if (checkmark != null)
+                checkmark.SetActive(false);
         }
     }
 }

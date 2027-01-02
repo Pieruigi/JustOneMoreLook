@@ -40,7 +40,7 @@ namespace JOML
 
         private IPlayerInteractable FindTarget()
         {
-            if (Cursor.lockState != CursorLockMode.Locked || !player.isActiveAndEnabled)
+            if (Cursor.lockState != CursorLockMode.Locked || !player.isActiveAndEnabled || player.ControlsLocked)
                 return null;
 
             if (Physics.Raycast(view.position, view.forward, out var hit, range, raycastMask, QueryTriggerInteraction.Collide)
