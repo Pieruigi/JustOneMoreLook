@@ -32,6 +32,7 @@ namespace JOML
         float moveSpeed = .3f;
 
         Vector3 initialPosition;
+        private readonly object tweenId = new object();
 
 #if UNITY_EDITOR
         [Header("Debug - Editor Only")]
@@ -71,6 +72,12 @@ namespace JOML
             StartCoroutine(MoveToNextSymbol(0));
         }
 
+        private void OnDisable()
+        {
+            StopAllCoroutines();
+            DOTween.Kill(tweenId, complete: false);
+        }
+
         void MoveCrazy(int step)
         {
             if(step == 0)
@@ -83,11 +90,11 @@ namespace JOML
                 var r = Random.insideUnitCircle * Random.Range(.05f, 0.1f);
                 var nextPosition = initialPosition + new Vector3(r.x, 0f, r.y);
                 var time = Vector3.Distance(planchette.transform.position, nextPosition);
-                planchette.transform.DOMove(nextPosition, time).SetEase(Ease.OutElastic).OnComplete(() =>
+                planchette.transform.DOMove(nextPosition, time).SetId(tweenId).SetEase(Ease.OutElastic).OnComplete(() =>
                 {
                     MoveCrazy(step-1);
                 });
-                planchette.transform.DORotate(Vector3.up * Random.Range(-180f, 180f), time * 0.9f).SetEase(Ease.OutElastic);
+                planchette.transform.DORotate(Vector3.up * Random.Range(-180f, 180f), time * 0.9f).SetId(tweenId).SetEase(Ease.OutElastic);
             }
             
         }
@@ -120,14 +127,14 @@ namespace JOML
                     time = Mathf.Clamp(time, minTime, maxTime);
                     //time = 1f;
 
-                    planchette.transform.DOMove(nextPosition, time)/*.SetEase(Ease.InOutQuad)*/.OnComplete(() =>
+                    planchette.transform.DOMove(nextPosition, time).SetId(tweenId)/*.SetEase(Ease.InOutQuad)*/.OnComplete(() =>
                     {
                         planchette.transform.position = nextPosition;
                         nextSymbolIndex++;
 
                         StartCoroutine(MoveToNextSymbol(.5f));
                     });
-                    planchette.transform.DORotate(new Vector3(0, Random.Range(-180f, 180f), 0), time * 0.8f);//.SetEase(Ease.InOutQuad);
+                    planchette.transform.DORotate(new Vector3(0, Random.Range(-180f, 180f), 0), time * 0.8f).SetId(tweenId);//.SetEase(Ease.InOutQuad);
                 }
                 else
                 {
@@ -136,7 +143,7 @@ namespace JOML
                     var time = r.magnitude / moveSpeed;
                     time = Mathf.Clamp(time, minTime, maxTime);
                     //time = 1f;
-                    planchette.transform.DOMove(bouncePos, time)/*.SetEase(Ease.InOutQuad)*/.OnComplete(() =>
+                    planchette.transform.DOMove(bouncePos, time).SetId(tweenId)/*.SetEase(Ease.InOutQuad)*/.OnComplete(() =>
                     {
                         planchette.transform.position = bouncePos;
 
@@ -144,7 +151,7 @@ namespace JOML
                         time = Mathf.Clamp(time, minTime, maxTime);
                         //time = 1f;
 
-                        planchette.transform.DOMove(nextPosition, time)/*.SetEase(Ease.InOutQuad)*/.OnComplete(() =>
+                        planchette.transform.DOMove(nextPosition, time).SetId(tweenId)/*.SetEase(Ease.InOutQuad)*/.OnComplete(() =>
                         {
                             planchette.transform.position = nextPosition;
                             nextSymbolIndex++;

@@ -21,11 +21,21 @@ The developer retains full creative, artistic and technical direction of the pro
 - Follow the existing naming conventions: PascalCase for classes, methods and properties; camelCase for fields and local variables.
 - Prefer private serialized fields over public fields when Inspector access is required.
 - Follow the existing JOML namespace conventions.
-- Prefer component-based architecture and event-driven communication where appropriate.
 - Avoid unnecessary Update methods, runtime allocations and expensive recurring operations.
 - Use comments to explain non-obvious logic rather than obvious code.
-- Keep scripts focused on their responsibilities.
 - Do not introduce new architectural patterns without approval when existing patterns are sufficient.
+
+## Component-Based Architecture
+
+- Follow Unity's component-based architecture. Prefer focused components with clearly defined responsibilities over large, monolithic scripts (God Objects).
+- Separate distinct gameplay functionalities into dedicated components whenever it makes sense.
+- Prefer composition over inheritance.
+- Keep components loosely coupled. Use C# events or UnityEvents when appropriate, especially when components need to react to changes without depending directly on each other.
+- Direct references between components are acceptable when they provide a simpler and clearer solution.
+- Avoid overengineering, unnecessary abstractions, excessive fragmentation, and design patterns that do not provide a tangible benefit.
+- Respect the existing project architecture. Do not refactor unrelated systems unless explicitly requested.
+
+The goal is to keep the code modular, readable, maintainable, and easy to extend while remaining pragmatic.
 
 # Unity Guidelines
 
@@ -61,6 +71,16 @@ Do not perform the following actions without explicit approval:
 - Use paid external services or consume generation credits.
 
 Keep changes localized and reversible whenever possible.
+
+## Execution Autonomy
+
+- Once a task has been explicitly authorized, proceed autonomously with all operations necessary to complete it.
+- Do not request intermediate confirmations for routine operations, code changes, debugging, testing, or validation within the authorized scope.
+- Ask for clarification only when essential requirements are ambiguous or when a decision would significantly affect the project's architecture or intended behavior.
+- Request explicit approval before destructive operations or changes outside the authorized scope.
+- If the user explicitly requests an analysis-only phase, do not implement any changes until approval is given.
+
+The goal is to minimize unnecessary interruptions while respecting the scope of each task.
 
 # Verification
 

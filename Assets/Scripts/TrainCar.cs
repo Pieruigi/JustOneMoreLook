@@ -19,14 +19,19 @@ namespace JOML
         // Start is called once before the first execution of Update after the MonoBehaviour is created
         void Start()
         {
-            var animator = GetComponent<Animator>();
-            animator.SetFloat("Offset", offset);
+            
         }
 
         // Update is called once per frame
         void Update()
         {
 
+        }
+
+        private void OnEnable()
+        {
+            var animator = GetComponent<Animator>();
+            animator.SetFloat("Offset", offset);
         }
     }
 }
